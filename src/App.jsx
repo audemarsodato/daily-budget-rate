@@ -94,7 +94,7 @@ export default function App() {
 
                         <section className="output">
                                 <p><span className="daily-budget">{dailyBudget ? dailyBudget : ' - '}</span> pesos per day</p>
-                                <p className="output__label">DAILY BUDGET</p>
+                                <p className="output__label">{starting === 'today' ? "TODAY'S": "TOMORROW'S"} BUDGET</p>
                         </section>
 
                         <section className="save-daily-budget">

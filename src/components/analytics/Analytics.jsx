@@ -6,27 +6,35 @@ import './Analytics.css'
 
 export default function Analytics({ saveCount }) {
         const [ historyData, setHistoryData ] = useState(getHistoryData())
-        const [ avgDailyExpense, setAvgDailyExpense ] = useState(calculateAverageDailyExpense(
-                historyData.map(data => data.currentTotalBudget)
-        ))
-        const [ avgDailyBudgetIncrease, setAvgDailyBudgetIncrease ] = useState(calculateAverageIncrease(
-                historyData.map(data => data.dailyBudget)
-        ))
+        const currentDate = new Date()
+        const currentMonthData = historyData.filter(data => 
+                new Date(data.date).getMonth() === currentDate.getMonth() && new Date(data.date).getFullYear() === currentDate.getFullYear()
+        )
+
+        /* useState updates triggers the component to re render and run again
+          which causes the regular variables belor to recalculate
+          useState's value is preserved through re renders so when compnent runs again its value is not updated
+         */
+        const avgDailyExpense = calculateAverageDailyExpense(
+                currentMonthData.map(data => data.currentTotalBudget)
+        )
+        const avgDailyBudgetIncrease = calculateAverageIncrease(
+                currentMonthData.map(data => data.dailyBudget)
+        )
+
+        // const [ avgDailyExpense, setAvgDailyExpense ] = useState(getAverageDailyExpense)
+        // const [ avgDailyBudgetIncrease, setAvgDailyBudgetIncrease ] = useState(getAverageDailyBudgetIncrease)
         const [ toggleOn, setToggleOn ] = useState(false)
        
         useEffect(() => {
                 setHistoryData(getHistoryData())
         }, [saveCount])
         
-        useEffect(() => {
-                setAvgDailyExpense(calculateAverageDailyExpense(
-                        historyData.map(data => data.currentTotalBudget)
-                ))
-                setAvgDailyBudgetIncrease(calculateAverageIncrease(
-                        historyData.map(data => data.dailyBudget)
-                ))
-                console.log(calculateAverageIncrease(historyData.map(data => data.dailyBudget)))
-        }, [historyData])
+        // useEffect(() => {
+        //         setAvgDailyExpense(getAverageDailyExpense)
+        //         setAvgDailyBudgetIncrease(getAverageDailyBudgetIncrease)
+        //         console.log({currentMonthData, historyData})
+        // }, [historyData])
 
         return (
                 <section className="analytics">
@@ -38,12 +46,12 @@ export default function Analytics({ saveCount }) {
                                 <div className={`analytics__toggle animate-toggle`}>
                                         <div className="analytics__section">
                                                 <p className="analytics__label">Daily Budget</p>
-                                                <LineGraph historyData={historyData} label={'Daily Budget'} type={'dailyBudget'}/>
+                                                <LineGraph historyData={currentMonthData} label={'Daily Budget'} type={'dailyBudget'}/>
                                         </div>
 
                                         <div className="analytics__section">
                                                 <p className="analytics__label">Total Budget</p>
-                                                <LineGraph historyData={historyData} label={'Total Budget'} type={'totalBudget'}/>
+                                                <LineGraph historyData={currentMonthData} label={'Total Budget'} type={'totalBudget'}/>
                                         </div>
                                         <section className="indicators">
                                                 <section className="average-daily-expense indicator">
